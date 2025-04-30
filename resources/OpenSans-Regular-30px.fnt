@@ -1,5 +1,5 @@
 info face="OpenSans-Regular-30px" size=30 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=1,1,1,1 spacing=1,1
-common lineHeight=40 base=32 scaleW=511 scaleH=74 pages=1 packed=0
+common lineHeight=46 base=32 scaleW=511 scaleH=74 pages=1 packed=0
 page id=0 file="OpenSans-Regular-30px.png"
 chars count=68
 char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
