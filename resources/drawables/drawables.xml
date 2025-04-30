@@ -1,6 +1,7 @@
 <drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none" />
     <bitmap id="Footprint" filename="footprint.svg" dithering="none" />
+    <bitmap id="Sunrise" filename="sunrise.svg" dithering="none" />
     <!-- Weather Icons -->
     <bitmap id="WCloudy" filename="weather/wi-cloudy.png" />
     <bitmap id="WDayCloudy" filename="weather/wi-day-cloudy.png" />

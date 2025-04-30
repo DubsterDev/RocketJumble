@@ -1,12 +1,12 @@
 info face="OpenSans-Regular-30px" size=30 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=1,1,1,1 spacing=1,1
 common lineHeight=46 base=32 scaleW=511 scaleH=74 pages=1 packed=0
 page id=0 file="OpenSans-Regular-30px.png"
-chars count=68
+chars count=69
 char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
 char id=37 x=428 y=0 width=24 height=24 xoffset=0 yoffset=10 xadvance=25 page=0 chnl=15
-char id=43 x=61 y=56 width=16 height=17 xoffset=1 yoffset=14 xadvance=18 page=0 chnl=15
-char id=44 x=90 y=56 width=7 height=9 xoffset=0 yoffset=29 xadvance=8 page=0 chnl=15
-char id=46 x=78 y=68 width=6 height=5 xoffset=1 yoffset=29 xadvance=8 page=0 chnl=15
+char id=43 x=68 y=56 width=16 height=17 xoffset=1 yoffset=14 xadvance=18 page=0 chnl=15
+char id=44 x=97 y=56 width=7 height=9 xoffset=0 yoffset=29 xadvance=8 page=0 chnl=15
+char id=46 x=85 y=68 width=6 height=5 xoffset=1 yoffset=29 xadvance=8 page=0 chnl=15
 char id=48 x=306 y=0 width=16 height=24 xoffset=1 yoffset=10 xadvance=18 page=0 chnl=15
 char id=49 x=292 y=32 width=10 height=23 xoffset=2 yoffset=11 xadvance=18 page=0 chnl=15
 char id=50 x=323 y=0 width=17 height=24 xoffset=0 yoffset=10 xadvance=18 page=0 chnl=15
@@ -17,6 +17,7 @@ char id=54 x=377 y=0 width=16 height=24 xoffset=1 yoffset=10 xadvance=18 page=0 
 char id=55 x=319 y=32 width=17 height=23 xoffset=0 yoffset=11 xadvance=18 page=0 chnl=15
 char id=56 x=394 y=0 width=16 height=24 xoffset=1 yoffset=10 xadvance=18 page=0 chnl=15
 char id=57 x=411 y=0 width=16 height=24 xoffset=1 yoffset=10 xadvance=18 page=0 chnl=15
+char id=58 x=61 y=56 width=6 height=18 xoffset=1 yoffset=16 xadvance=8 page=0 chnl=15
 char id=65 x=199 y=0 width=21 height=24 xoffset=-1 yoffset=10 xadvance=19 page=0 chnl=15
 char id=66 x=453 y=0 width=17 height=23 xoffset=2 yoffset=11 xadvance=20 page=0 chnl=15
 char id=67 x=221 y=0 width=18 height=24 xoffset=1 yoffset=10 xadvance=19 page=0 chnl=15
@@ -69,4 +70,4 @@ char id=119 x=18 y=56 width=25 height=18 xoffset=-1 yoffset=16 xadvance=24 page=
 char id=120 x=44 y=56 width=16 height=18 xoffset=0 yoffset=16 xadvance=16 page=0 chnl=15
 char id=121 x=181 y=0 width=17 height=25 xoffset=-1 yoffset=16 xadvance=16 page=0 chnl=15
 char id=122 x=497 y=32 width=14 height=18 xoffset=0 yoffset=16 xadvance=15 page=0 chnl=15
-char id=176 x=78 y=56 width=11 height=11 xoffset=1 yoffset=10 xadvance=13 page=0 chnl=15
+char id=176 x=85 y=56 width=11 height=11 xoffset=1 yoffset=10 xadvance=13 page=0 chnl=15
