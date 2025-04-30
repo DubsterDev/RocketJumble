@@ -111,7 +111,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
         // Draw second
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight + 6, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // Called when this View is removed from the screen. Save the
