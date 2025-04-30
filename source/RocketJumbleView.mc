@@ -6,11 +6,25 @@ import Toybox.ActivityMonitor;
 
 class RocketJumbleView extends WatchUi.WatchFace {
     var LIGHT_GRAY = 0xBDBDBD;
+    var DARK_GRAY = 0x949494;
     var STEP_GOAL_GREEN = 0x43A047;
+    var WHITE = 0xFFFFFF;
+
+    var UNIT_SMALL = 5;
+    var UNIT_MEDIUM = 10;
+    var UNIT_LARGE = 15;
+    var UNIT_XLARGE = 20;
+    var UNIT_XXLARGE = 30;
+
+    var SMALL_FONT = Graphics.FONT_XTINY;
+    
+    var FOOTPRINT_ICON;
 
 
     function initialize() {
         WatchFace.initialize();
+        SMALL_FONT = WatchUi.loadResource(Rez.Fonts.OpenSans30);
+        FOOTPRINT_ICON = WatchUi.loadResource(Rez.Drawables.Footprint);
     }
 
     // Load your resources here
@@ -40,18 +54,39 @@ class RocketJumbleView extends WatchUi.WatchFace {
         // Get activity monitor info
         var activityMonitorInfo = ActivityMonitor.getInfo();
 
-        // Draw steps to step goal bar
+        // Calculate steps to step goal bar
         var stepGoal = activityMonitorInfo.stepGoal * 1.0;
         var steps = activityMonitorInfo.steps;
         var stepGoalPercent = steps / stepGoal * 100;
         if (stepGoalPercent > 100) { stepGoalPercent = 100; }
-        var stepGoalBarWidth = width - 20;
+        var stepGoalBarWidth = width - (UNIT_MEDIUM * 2);
 
-        dc.setColor(LIGHT_GRAY, LIGHT_GRAY);
-        dc.fillRoundedRectangle(10, 10, stepGoalBarWidth, 20, 20);
+        // Draw steps icon
+        dc.drawBitmap(width - UNIT_MEDIUM - FOOTPRINT_ICON.getWidth(), UNIT_LARGE, FOOTPRINT_ICON);
+
+        // Draw steps left text
+
+        var stepsLeft = stepGoal.toNumber() - steps;
+        if (stepsLeft < 0) {
+            stepsLeft = "+" + (stepsLeft * -1);
+        }
+
+        stepsLeft = stepsLeft.toString();
+
+        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+
+        var stepsLeftWidth = dc.getTextWidthInPixels(stepsLeft, SMALL_FONT);
+        dc.drawText(width - UNIT_MEDIUM - FOOTPRINT_ICON.getWidth() - UNIT_SMALL - stepsLeftWidth, 0, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
+
+        // Draw steps to step goal bar
+
+        stepGoalBarWidth -= stepsLeftWidth + UNIT_SMALL + UNIT_MEDIUM + FOOTPRINT_ICON.getWidth();        
+
+        dc.setColor(DARK_GRAY, DARK_GRAY);
+        dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
 
         dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
-        dc.fillRoundedRectangle(10, 10, stepGoalPercent * stepGoalBarWidth / 100.0, 20, 20);
+        dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalPercent * stepGoalBarWidth / 100.0, UNIT_XLARGE, UNIT_MEDIUM);
     }
 
     // Called when this View is removed from the screen. Save the
