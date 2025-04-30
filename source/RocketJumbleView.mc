@@ -114,7 +114,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         // Draw weather
         dc.drawBitmap(width / 2, TOP_STATS_Y, weatherIcon);
 
-        dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, ((9/5) * weather.temperature + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
         
 
         // Draw clock
