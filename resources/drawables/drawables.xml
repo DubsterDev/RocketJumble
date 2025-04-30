@@ -1,4 +1,27 @@
 <drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none" />
     <bitmap id="Footprint" filename="footprint.svg" dithering="none" />
+    <!-- Weather Icons -->
+    <bitmap id="WCloudy" filename="weather/wi-cloudy.png" />
+    <bitmap id="WDayCloudy" filename="weather/wi-day-cloudy.png" />
+    <bitmap id="WDayHaze" filename="weather/wi-day-haze.png" />
+    <bitmap id="WDaySunny" filename="weather/wi-day-sunny.png" />
+    <bitmap id="WDust" filename="weather/wi-dust.png" />
+    <bitmap id="WFog" filename="weather/wi-fog.png" />
+    <bitmap id="WHail" filename="weather/wi-hail.png" />
+    <bitmap id="WHurricane" filename="weather/wi-hurricane.png" />
+    <bitmap id="WNa" filename="weather/wi-na.png" />
+    <bitmap id="WNightClear" filename="weather/wi-night-clear.png" />
+    <bitmap id="WRain" filename="weather/wi-rain.png" />
+    <bitmap id="WSandstorm" filename="weather/wi-sandstorm.png" />
+    <bitmap id="WShowers" filename="weather/wi-showers.png" />
+    <bitmap id="WSleet" filename="weather/wi-sleet.png" />
+    <bitmap id="WSmoke" filename="weather/wi-smoke.png" />
+    <bitmap id="WSnow" filename="weather/wi-snow.png" />
+    <bitmap id="WSnowflake" filename="weather/wi-snowflake-cold.png" />
+    <bitmap id="WStrongWind" filename="weather/wi-strong-wind.png" />
+    <bitmap id="WThunderstorm" filename="weather/wi-thunderstorm.png" />
+    <bitmap id="WTornado" filename="weather/wi-tornado.png" />
+    <bitmap id="WVolcano" filename="weather/wi-volcano.png" />
+    <bitmap id="WWindy" filename="weather/wi-windy.png" />
 </drawables>
