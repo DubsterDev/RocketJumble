@@ -17,14 +17,11 @@ class RocketJumbleView extends WatchUi.WatchFace {
     var UNIT_XXLARGE = 30;
 
     var SMALL_FONT = Graphics.FONT_XTINY;
-    
-    var FOOTPRINT_ICON;
 
 
     function initialize() {
         WatchFace.initialize();
         SMALL_FONT = WatchUi.loadResource(Rez.Fonts.OpenSans30);
-        FOOTPRINT_ICON = WatchUi.loadResource(Rez.Drawables.Footprint);
     }
 
     // Load your resources here
@@ -61,9 +58,6 @@ class RocketJumbleView extends WatchUi.WatchFace {
         if (stepGoalPercent > 100) { stepGoalPercent = 100; }
         var stepGoalBarWidth = width - (UNIT_MEDIUM * 2);
 
-        // Draw steps icon
-        dc.drawBitmap(width - UNIT_MEDIUM - FOOTPRINT_ICON.getWidth(), UNIT_LARGE, FOOTPRINT_ICON);
-
         // Draw steps left text
 
         var stepsLeft = stepGoal.toNumber() - steps;
@@ -76,11 +70,11 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
 
         var stepsLeftWidth = dc.getTextWidthInPixels(stepsLeft, SMALL_FONT);
-        dc.drawText(width - UNIT_MEDIUM - FOOTPRINT_ICON.getWidth() - UNIT_SMALL - stepsLeftWidth, 0, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(width - UNIT_MEDIUM - stepsLeftWidth, 0, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw steps to step goal bar
 
-        stepGoalBarWidth -= stepsLeftWidth + UNIT_SMALL + UNIT_MEDIUM + FOOTPRINT_ICON.getWidth();        
+        stepGoalBarWidth -= stepsLeftWidth + UNIT_MEDIUM;        
 
         dc.setColor(DARK_GRAY, DARK_GRAY);
         dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
