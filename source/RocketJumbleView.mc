@@ -17,11 +17,13 @@ class RocketJumbleView extends WatchUi.WatchFace {
     var UNIT_XXLARGE = 30;
 
     var SMALL_FONT = Graphics.FONT_XTINY;
+    var TIME_FONT = Graphics.FONT_LARGE;
 
 
     function initialize() {
         WatchFace.initialize();
         SMALL_FONT = WatchUi.loadResource(Rez.Fonts.OpenSans30);
+        TIME_FONT = WatchUi.loadResource(Rez.Fonts.OpenSansBold84);
     }
 
     // Load your resources here
@@ -43,10 +45,6 @@ class RocketJumbleView extends WatchUi.WatchFace {
         // Clear screen
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
-
-        // Get and show the current time
-        var clockTime = System.getClockTime();
-        var timeString = Lang.format("$1$ $2$", [clockTime.hour, clockTime.min.format("%02d")]);
 
         // Get activity monitor info
         var activityMonitorInfo = ActivityMonitor.getInfo();
@@ -81,6 +79,39 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
         dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
         dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalPercent * stepGoalBarWidth / 100.0, UNIT_XLARGE, UNIT_MEDIUM);
+
+        // TODO: Draw top statistics
+        // UNIT_SMALL padding top and bottom, SMALL_FONT
+        var smallFontHeight = dc.getFontHeight(SMALL_FONT);
+
+        // Draw clock
+        var CLOCK_Y_POSITION = UNIT_MEDIUM + smallFontHeight + UNIT_SMALL + smallFontHeight + UNIT_SMALL;
+
+        // Get the current time
+        var clockTime = System.getClockTime();
+        var hour = clockTime.hour.format("%02d");
+        var minute = clockTime.min.format("%02d");
+        var second = clockTime.sec.format("%02d");
+
+        var hourWidth = dc.getTextWidthInPixels(hour, TIME_FONT);
+        var minuteWidth = dc.getTextWidthInPixels(minute, TIME_FONT);
+        var secondWidth = dc.getTextWidthInPixels(second, SMALL_FONT);
+
+        var clockTotalWidth = hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM + secondWidth;
+        var clockExcessSpace = width - clockTotalWidth;
+        var clockPadding = clockExcessSpace / 2;
+
+        // Draw hour
+        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(clockPadding, CLOCK_Y_POSITION, TIME_FONT, hour, Graphics.TEXT_JUSTIFY_LEFT);
+
+        // Draw minute
+        dc.setColor(STEP_GOAL_GREEN, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM, CLOCK_Y_POSITION, TIME_FONT, minute, Graphics.TEXT_JUSTIFY_LEFT);
+
+        // Draw second
+        dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // Called when this View is removed from the screen. Save the
