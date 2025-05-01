@@ -2,6 +2,10 @@
     <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none" />
     <bitmap id="Footprint" filename="footprint.svg" dithering="none" />
     <bitmap id="Sunrise" filename="sunrise.svg" dithering="none" />
+    <bitmap id="HeartRate" filename="heart.svg" dithering="none" />
+    <bitmap id="BodyBattery" filename="bodybattery.svg" dithering="none" />
+    <bitmap id="IntensityMinutes" filename="intensityminutes.svg" dithering="none" />
+    <bitmap id="Battery" filename="battery.svg" dithering="none" />
     <!-- Weather Icons -->
     <bitmap id="WCloudy" filename="weather/wi-cloudy.png" />
     <bitmap id="WDayCloudy" filename="weather/wi-day-cloudy.png" />

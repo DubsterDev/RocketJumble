@@ -13,26 +13,38 @@ var complicationHeartRate;
 var complicationSteps;
 var complicationBodyBattery;
 var complicationWeather;
+var complicationIntensityMinutes;
+var complicationBattery;
 class RocketJumbleView extends WatchUi.WatchFace {
-    var LIGHT_GRAY = 0xBDBDBD;
-    var DARK_GRAY = 0x949494;
-    var STEP_GOAL_GREEN = 0x43A047;
-    var WHITE = 0xFFFFFF;
+    protected var LIGHT_GRAY = 0xBDBDBD;
+    protected var DARK_GRAY = 0x949494;
+    protected var STEP_GOAL_GREEN = 0x43A047;
+    protected var WHITE = 0xFFFFFF;
 
-    var UNIT_SMALL = 5;
-    var UNIT_MEDIUM = 10;
-    var UNIT_LARGE = 15;
-    var UNIT_XLARGE = 20;
-    var UNIT_XXLARGE = 30;
+    protected var UNIT_SMALL = 5;
+    protected var UNIT_MEDIUM = 10;
+    protected var UNIT_LARGE = 15;
+    protected var UNIT_XLARGE = 20;
+    protected var UNIT_XXLARGE = 30;
 
-    var SMALL_FONT = Graphics.FONT_XTINY;
-    var TIME_FONT = Graphics.FONT_LARGE;
+    protected var SMALL_FONT = Graphics.FONT_XTINY;
+    protected var TIME_FONT = Graphics.FONT_LARGE;
 
     protected var weather as Weather.CurrentConditions?;
     protected var weatherIcon;
 
     protected var sunriseSetTime = "--:--";
     protected var sunriseSetIcon;
+
+    protected var heartRateIcon;
+    protected var bodyBatteryIcon;
+    protected var intensityMinutesIcon;
+    protected var batteryIcon;
+
+    protected var heartRate = "?";
+    protected var bodyBattery = "?";
+    protected var battery = "?";
+    protected var intensityMinutes = "?";
 
 
     function initialize() {
@@ -41,6 +53,10 @@ class RocketJumbleView extends WatchUi.WatchFace {
         TIME_FONT = WatchUi.loadResource(Rez.Fonts.OpenSansBold84);
         weatherIcon = WatchUi.loadResource(Rez.Drawables.WVolcano);
         sunriseSetIcon = WatchUi.loadResource(Rez.Drawables.Sunrise);
+        heartRateIcon = WatchUi.loadResource(Rez.Drawables.HeartRate);
+        bodyBatteryIcon = WatchUi.loadResource(Rez.Drawables.BodyBattery);
+        intensityMinutesIcon = WatchUi.loadResource(Rez.Drawables.IntensityMinutes);
+        batteryIcon = WatchUi.loadResource(Rez.Drawables.Battery);
         findAndSubscribeToComplications();
     }
 
@@ -53,6 +69,10 @@ class RocketJumbleView extends WatchUi.WatchFace {
     // loading resources into memory.
     function onShow() as Void {
         getWeather();
+        onComplicationChanged(complicationHeartRate);
+        onComplicationChanged(complicationBodyBattery);
+        onComplicationChanged(complicationIntensityMinutes);
+        onComplicationChanged(complicationBattery);
     }
 
     // Update the view
@@ -134,6 +154,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var clockExcessSpace = width - clockTotalWidth;
         var clockPadding = clockExcessSpace / 2;
 
+        var TIME_FONT_HEIGHT = dc.getFontHeight(TIME_FONT);
+
         // Draw hour
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(clockPadding, CLOCK_Y_POSITION, TIME_FONT, hour, Graphics.TEXT_JUSTIFY_LEFT);
@@ -144,40 +166,62 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
         // Draw second
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + TIME_FONT_HEIGHT - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw date
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
         var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_LONG);
         var date = Lang.format("$1$ $2$ $3$", [timeInfo.day_of_week.toUpper(), timeInfo.month.toUpper(), timeInfo.day.format("%02d")]);
-        dc.drawText(clockPadding, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) + UNIT_SMALL, SMALL_FONT, date, Graphics.TEXT_JUSTIFY_LEFT);
-
+        dc.drawText(clockPadding, CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL, SMALL_FONT, date, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw complications
+        var complicationWidth = width / 4;
+        var bottomOfDate = CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL;
+
+        var complicationIconSpace = height - bottomOfDate - smallFontHeight - UNIT_MEDIUM;
+        var complicationIconY = bottomOfDate + complicationIconSpace - heartRateIcon.getHeight() - UNIT_SMALL;
+
+        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+
+        // Draw heart rate
+        dc.drawBitmap((complicationWidth - heartRateIcon.getWidth()) / 2, complicationIconY, heartRateIcon);
+        dc.drawText(complicationWidth / 2, height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, heartRate, Graphics.TEXT_JUSTIFY_CENTER);
+
+        // Draw body battery
+        dc.drawBitmap(complicationWidth * 1 + ((complicationWidth - bodyBatteryIcon.getWidth()) / 2), complicationIconY, bodyBatteryIcon);
+        dc.drawText(complicationWidth * 1 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, bodyBattery, Graphics.TEXT_JUSTIFY_CENTER);
+
+        // Draw intensity minutes
+        dc.drawBitmap(complicationWidth * 2 + ((complicationWidth - intensityMinutesIcon.getWidth()) / 2), complicationIconY, intensityMinutesIcon);
+        dc.drawText(complicationWidth * 2 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, intensityMinutes, Graphics.TEXT_JUSTIFY_CENTER);
+
+        // Draw watch battery
+        dc.drawBitmap(complicationWidth * 3 + ((complicationWidth - batteryIcon.getWidth()) / 2), complicationIconY, batteryIcon);
+        dc.drawText(complicationWidth * 3 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, battery + "%", Graphics.TEXT_JUSTIFY_CENTER);
 
     }
 
      function onComplicationChanged(complicationId as Complications.Id) as Void {
-        // var data = Complications.getComplication(complicationId);
-        // if (complicationId == complicationSteps) {
-        //     if (data.value != null) {
-        //         if (data.unit != null) {
-        //             steps = data.value.toNumber().toString() + data.unit;
-        //         } else {
-        //             steps = data.value.toNumber().toString();
-        //         }
-        //     }
-        // } else if (complicationId == complicationHeartRate) {
-        //     if (data.value != null) {
-        //         heartRate = data.value.toNumber();
-        //     }
-        // } else if (complicationId == complicationBodyBattery) {
-        //     if (data.value != null) {
-        //         bodyBattery = data.value.toNumber();
-        //     }
-        // } else {
-        //     System.println("Unknown complication: " + data.value);
-        // }
+        var data = Complications.getComplication(complicationId);
+        if (complicationId.equals(complicationHeartRate)) {
+            if (data.value != null) {
+                heartRate = data.value.toNumber();
+            }
+        } else if (complicationId.equals(complicationBodyBattery)) {
+            if (data.value != null) {
+                bodyBattery = data.value.toNumber();
+            }
+        } else if (complicationId.equals(complicationIntensityMinutes)) {
+            if (data.value != null) {
+                intensityMinutes = data.value.toNumber();
+            }
+        } else if (complicationId.equals(complicationBattery)) {
+            if (data.value != null) {
+                battery = data.value.toNumber();
+            }
+        } else {
+            System.println("Unknown complication: " + data.value);
+        }
 
     }
 
@@ -213,6 +257,26 @@ class RocketJumbleView extends WatchUi.WatchFace {
             Storage.setValue("COMPLICATION_BODY_BATTERY", complicationBodyBattery);
         }
 
+        // intensity minutes
+        if (Storage.getValue("COMPLICATION_INTENSITY_MINUTES") != null) {
+            complicationIntensityMinutes = Storage.getValue("COMPLICATION_INTENSITY_MINUTES");
+        } else {
+            complicationIntensityMinutes = Complications.getComplication(
+                new Id(Complications.COMPLICATION_TYPE_INTENSITY_MINUTES)
+            ).complicationId;
+            Storage.setValue("COMPLICATION_INTENSITY_MINUTES", complicationIntensityMinutes);
+        }
+
+        // intensity minutes
+        if (Storage.getValue("COMPLICATION_BATTERY") != null) {
+            complicationBattery = Storage.getValue("COMPLICATION_BATTERY");
+        } else {
+            complicationBattery = Complications.getComplication(
+                new Id(Complications.COMPLICATION_TYPE_BATTERY)
+            ).complicationId;
+            Storage.setValue("COMPLICATION_BATTERY", complicationBattery);
+        }
+
          // weather
         if (Storage.getValue("COMPLICATION_WEATHER") != null) {
             complicationWeather = Storage.getValue("COMPLICATION_WEATHER");
@@ -228,6 +292,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
         Complications.registerComplicationChangeCallback(self.method(:onComplicationChanged));
         Complications.subscribeToUpdates(complicationBodyBattery);
         Complications.subscribeToUpdates(complicationHeartRate);
+        Complications.subscribeToUpdates(complicationIntensityMinutes);
+        Complications.subscribeToUpdates(complicationBattery);
     }
 
 
