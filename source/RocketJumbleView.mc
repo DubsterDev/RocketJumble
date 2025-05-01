@@ -37,7 +37,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        SMALL_FONT = WatchUi.loadResource(Rez.Fonts.OpenSans30);
+        // SMALL_FONT = WatchUi.loadResource(Rez.Fonts.OpenSans30);
         TIME_FONT = WatchUi.loadResource(Rez.Fonts.OpenSansBold84);
         weatherIcon = WatchUi.loadResource(Rez.Drawables.WVolcano);
         sunriseSetIcon = WatchUi.loadResource(Rez.Drawables.Sunrise);
@@ -87,7 +87,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
 
         var stepsLeftWidth = dc.getTextWidthInPixels(stepsLeft, SMALL_FONT);
-        dc.drawText(width - UNIT_MEDIUM - stepsLeftWidth, 0, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(width - UNIT_MEDIUM - stepsLeftWidth, UNIT_SMALL, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw steps to step goal bar
 
@@ -105,15 +105,15 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
 
-        var TOP_STATS_Y = UNIT_MEDIUM + smallFontHeight + UNIT_SMALL;
+        var TOP_STATS_Y_ICON = UNIT_MEDIUM + smallFontHeight + UNIT_SMALL;
+        var TOP_STATS_Y = UNIT_MEDIUM + smallFontHeight + UNIT_MEDIUM;
 
         // Draw sunrise/set
-        dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y, sunriseSetIcon);
+        dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
         dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, sunriseSetTime, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw weather
-        dc.drawBitmap(width / 2, TOP_STATS_Y, weatherIcon);
-
+        dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
         dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
         
 
@@ -144,7 +144,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
         // Draw second
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight + 6, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw complications
 
