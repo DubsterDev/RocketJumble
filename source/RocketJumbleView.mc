@@ -22,6 +22,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var DARK_GRAY = 0x949494;
     protected var STEP_GOAL_GREEN = 0x43A047;
     protected var WHITE = 0xFFFFFF;
+    protected var RED = 0xD32F2F;
 
     protected var UNIT_SMALL = 5;
     protected var UNIT_MEDIUM = 10;
@@ -210,6 +211,20 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_LONG);
         var date = Lang.format("$1$ $2$ $3$", [timeInfo.day_of_week.toUpper(), timeInfo.month.toUpper(), timeInfo.day.format("%02d")]);
         dc.drawText(clockPadding, CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL, SMALL_FONT, date, Graphics.TEXT_JUSTIFY_LEFT);
+
+        // Draw move alert
+        var dateWidth = dc.getTextWidthInPixels(date, SMALL_FONT);
+        var moveText = "";
+        var moveBarLevel = activityMonitorInfo.moveBarLevel;
+        if (moveBarLevel == 1 || moveBarLevel == 2) {
+            moveText = "MOVE!";
+        } else if (moveBarLevel == 3 || moveBarLevel == 4) {
+            moveText = "MOOVE!";
+        } else if (moveBarLevel == 5) {
+            moveText = "MOOOVE!";
+        }
+        dc.setColor(RED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(clockPadding + dateWidth + UNIT_SMALL, CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL, SMALL_FONT, moveText, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw complications
         var complicationWidth = width / 4;
