@@ -129,12 +129,22 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var TOP_STATS_Y = UNIT_MEDIUM + smallFontHeight + UNIT_MEDIUM;
 
         // Draw sunrise/set
-        dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
-        dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, sunriseSetTime, Graphics.TEXT_JUSTIFY_LEFT);
+        try {
+            dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
+            dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, sunriseSetTime, Graphics.TEXT_JUSTIFY_LEFT);
+        } catch (e) {
+            dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
+            dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--:--", Graphics.TEXT_JUSTIFY_LEFT);
+        }
 
         // Draw weather
-        dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
-        dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
+        try {
+            dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
+            dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
+        } catch (e) {
+            dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
+            dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--", Graphics.TEXT_JUSTIFY_LEFT);
+        }
         
 
         // Draw clock
