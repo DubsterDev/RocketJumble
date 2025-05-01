@@ -146,6 +146,13 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
 
+        // Draw date
+        dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
+        var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_LONG);
+        var date = Lang.format("$1$ $2$ $3$", [timeInfo.day_of_week.toUpper(), timeInfo.month.toUpper(), timeInfo.day.format("%02d")]);
+        dc.drawText(clockPadding, CLOCK_Y_POSITION + dc.getFontHeight(TIME_FONT) + UNIT_SMALL, SMALL_FONT, date, Graphics.TEXT_JUSTIFY_LEFT);
+
+
         // Draw complications
 
     }
