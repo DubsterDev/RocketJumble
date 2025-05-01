@@ -150,9 +150,10 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var minuteWidth = dc.getTextWidthInPixels(minute, TIME_FONT);
         var secondWidth = dc.getTextWidthInPixels(second, SMALL_FONT);
 
-        var clockTotalWidth = hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM + secondWidth;
-        var clockExcessSpace = width - clockTotalWidth;
-        var clockPadding = clockExcessSpace / 2;
+        // var clockTotalWidth = hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM + secondWidth;
+        // var clockExcessSpace = width - clockTotalWidth;
+        // var clockPadding = clockExcessSpace / 2;
+        var clockPadding = UNIT_MEDIUM;
 
         var TIME_FONT_HEIGHT = dc.getFontHeight(TIME_FONT);
 
