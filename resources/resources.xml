@@ -1,7 +1,7 @@
 <resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
-    <font id="OpenSans30" filename="OpenSans-Regular-30px.fnt" />
+    <font id="OpenSans30" filename="OpenSans-Regular-30px.fnt" antialias="true" />
     <bitmap id="OpenSans30PNG" filename="OpenSans-Regular-30px.png" />
-    <font id="OpenSansBold84" filename="OpenSans-ExtraBold-84px.fnt" />
+    <font id="OpenSansBold84" filename="OpenSans-ExtraBold-84px.fnt" antialias="true" />
     <bitmap id="OpenSansBold84PNG" filename="OpenSans-ExtraBold-84px.png" />
 </resources>
