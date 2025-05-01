@@ -7,6 +7,7 @@ import Toybox.Weather;
 import Toybox.Time.Gregorian;
 import Toybox.Application.Storage;
 import Toybox.Complications;
+import Toybox.UserProfile;
 
 // complication ids
 var complicationHeartRate;
@@ -15,6 +16,7 @@ var complicationBodyBattery;
 var complicationWeather;
 var complicationIntensityMinutes;
 var complicationBattery;
+var complicationMorningReport;
 class RocketJumbleView extends WatchUi.WatchFace {
     protected var LIGHT_GRAY = 0xBDBDBD;
     protected var DARK_GRAY = 0x949494;
@@ -77,6 +79,30 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     // Update the view
     function onUpdate(dc as Dc) as Void {
+        // In order to show the morning report
+        if (complicationMorningReport != null) {
+            var wakeTime = UserProfile.getProfile().wakeTime;
+            var hourBeforeWakeTime = wakeTime.subtract(Gregorian.duration({:hours => 1})).value();
+            var hoursAfterWakeTime = wakeTime.add(Gregorian.duration({:hours => 2})).value();
+            var currentTime = Time.now().value();
+
+
+            var goodMorningLastShown = Storage.getValue("GM_LAST_SHOWN");
+            var doNotShowGM = false;
+            if (goodMorningLastShown != null) {
+                var lastShown = Gregorian.utcInfo(new Time.Moment(goodMorningLastShown), Time.FORMAT_MEDIUM);
+                var today = Gregorian.utcInfo(Time.now(), Time.FORMAT_MEDIUM);
+                if (lastShown.day == today.day) {
+                    doNotShowGM = true;
+                }
+            }
+
+            if (currentTime - hourBeforeWakeTime > 0 && currentTime - hoursAfterWakeTime < 0 && !doNotShowGM) {
+                Storage.setValue("GM_LAST_SHOWN", currentTime);
+                Complications.exitTo(complicationMorningReport);
+            }
+        }
+        
         // Set width and height variables for easier access
         var width = dc.getWidth();
         var height = dc.getHeight();
@@ -237,6 +263,17 @@ class RocketJumbleView extends WatchUi.WatchFace {
     }
 
     function findAndSubscribeToComplications() {
+
+        var iter = Complications.getComplications();
+
+        var currentComplication = iter.next();
+
+        while (currentComplication != null) {
+            if (currentComplication.longLabel.equals("MorningReport")) {
+                complicationMorningReport = currentComplication.complicationId;
+            }
+            currentComplication = iter.next();
+        }
         
         // steps
         if (Storage.getValue("COMPLICATION_STEPS") != null) {
