@@ -99,7 +99,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
             }
 
             if (currentTime - hourBeforeWakeTime > 0 && hoursAfterWakeTime - currentTime > 0 && !doNotShowGM) {
-                Storage.setValue("GM_LAST_SHOWN", currentTime);
+                Storage.setValue("GM_LAST_SHOWN", Time.now().value());
                 Complications.exitTo(complicationMorningReport);
             }
         }
