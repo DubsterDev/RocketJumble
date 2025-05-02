@@ -85,7 +85,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
             var wakeTime = UserProfile.getProfile().wakeTime;
             var hourBeforeWakeTime = wakeTime.subtract(Gregorian.duration({:hours => 1})).value();
             var hoursAfterWakeTime = wakeTime.add(Gregorian.duration({:hours => 2})).value();
-            var currentTime = Time.now().value();
+            var currentTime = Time.now().value() - Time.today().value();
 
 
             var goodMorningLastShown = Storage.getValue("GM_LAST_SHOWN");
@@ -98,7 +98,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
                 }
             }
 
-            if (currentTime - hourBeforeWakeTime > 0 && currentTime - hoursAfterWakeTime < 0 && !doNotShowGM) {
+            if (currentTime - hourBeforeWakeTime > 0 && hoursAfterWakeTime - currentTime > 0 && !doNotShowGM) {
                 Storage.setValue("GM_LAST_SHOWN", currentTime);
                 Complications.exitTo(complicationMorningReport);
             }
