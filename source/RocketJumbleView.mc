@@ -21,6 +21,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var LIGHT_GRAY = 0xBDBDBD;
     protected var DARK_GRAY = 0x949494;
     protected var STEP_GOAL_GREEN = 0x43A047;
+    protected var STEP_GOAL_DARK_GREEN = 0x2c652f;
     protected var WHITE = 0xFFFFFF;
     protected var RED = 0xD32F2F;
 
@@ -31,6 +32,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var UNIT_XXLARGE = 30;
 
     protected var SMALL_FONT = Graphics.FONT_XTINY;
+    protected var smallFontHeight;
     protected var TIME_FONT = Graphics.FONT_LARGE;
 
     protected var weather as Weather.CurrentConditions?;
@@ -48,6 +50,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var bodyBattery = "?";
     protected var battery = "?";
     protected var intensityMinutes = "?";
+    
+    protected var sleeping = false;
 
 
     function initialize() {
@@ -65,6 +69,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     // Load your resources here
     function onLayout(dc as Dc) as Void {
+        smallFontHeight = dc.getFontHeight(SMALL_FONT);
     }
 
     // Called when this View is brought to the foreground. Restore
@@ -88,67 +93,72 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
+        
         // Get activity monitor info
         var activityMonitorInfo = ActivityMonitor.getInfo();
 
-        // Calculate steps to step goal bar
-        var stepGoal = activityMonitorInfo.stepGoal * 1.0;
-        var steps = activityMonitorInfo.steps;
-        var stepGoalPercent = steps / stepGoal * 100;
-        if (stepGoalPercent > 100) { stepGoalPercent = 100; }
-        var stepGoalBarWidth = width - (UNIT_MEDIUM * 2);
+        // Sleep mode hides everything except time and move alert
+        if (!sleeping) {
 
-        // Draw steps left text
 
-        var stepsLeft = stepGoal.toNumber() - steps;
-        if (stepsLeft < 0) {
-            stepsLeft = "+" + (stepsLeft * -1);
-        }
+            // Calculate steps to step goal bar
+            var stepGoal = activityMonitorInfo.stepGoal * 1.0;
+            var steps = activityMonitorInfo.steps;
+            var stepGoalPercent = steps / stepGoal * 100;
+            if (stepGoalPercent > 100) { stepGoalPercent = 100; }
+            var stepGoalBarWidth = width - (UNIT_MEDIUM * 2);
 
-        stepsLeft = stepsLeft.toString();
+            // Draw steps left text
 
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+            var stepsLeft = stepGoal.toNumber() - steps;
+            if (stepsLeft < 0) {
+                stepsLeft = "+" + (stepsLeft * -1);
+            }
 
-        var stepsLeftWidth = dc.getTextWidthInPixels(stepsLeft, SMALL_FONT);
-        dc.drawText(width - UNIT_MEDIUM - stepsLeftWidth, UNIT_SMALL, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
+            stepsLeft = stepsLeft.toString();
 
-        // Draw steps to step goal bar
+            dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
 
-        stepGoalBarWidth -= stepsLeftWidth + UNIT_MEDIUM;        
+            var stepsLeftWidth = dc.getTextWidthInPixels(stepsLeft, SMALL_FONT);
+            dc.drawText(width - UNIT_MEDIUM - stepsLeftWidth, UNIT_SMALL, SMALL_FONT, stepsLeft, Graphics.TEXT_JUSTIFY_LEFT);
 
-        dc.setColor(DARK_GRAY, DARK_GRAY);
-        dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
+            // Draw steps to step goal bar
 
-        dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
-        dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalPercent * stepGoalBarWidth / 100.0, UNIT_XLARGE, UNIT_MEDIUM);
+            stepGoalBarWidth -= stepsLeftWidth + UNIT_MEDIUM;        
 
-        var smallFontHeight = dc.getFontHeight(SMALL_FONT);
-        // Draw top statistics
-        // UNIT_SMALL padding top and bottom, SMALL_FONT
+            dc.setColor(DARK_GRAY, DARK_GRAY);
+            dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
 
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
+            dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalPercent * stepGoalBarWidth / 100.0, UNIT_XLARGE, UNIT_MEDIUM);
 
-        var TOP_STATS_Y_ICON = UNIT_MEDIUM + smallFontHeight + UNIT_SMALL;
-        var TOP_STATS_Y = UNIT_MEDIUM + smallFontHeight + UNIT_MEDIUM;
+            // Draw top statistics
+            // UNIT_SMALL padding top and bottom, SMALL_FONT
 
-        // Draw sunrise/set
-        try {
-            dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
-            dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, sunriseSetTime, Graphics.TEXT_JUSTIFY_LEFT);
-        } catch (e) {
-            dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
-            dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--:--", Graphics.TEXT_JUSTIFY_LEFT);
-        }
+            dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
 
-        // Draw weather
-        try {
-            dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
-            dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
-        } catch (e) {
-            dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
-            dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--", Graphics.TEXT_JUSTIFY_LEFT);
-        }
+            var TOP_STATS_Y_ICON = UNIT_MEDIUM + smallFontHeight + UNIT_SMALL;
+            var TOP_STATS_Y = UNIT_MEDIUM + smallFontHeight + UNIT_MEDIUM;
+
+            // Draw sunrise/set
+            try {
+                dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
+                dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, sunriseSetTime, Graphics.TEXT_JUSTIFY_LEFT);
+            } catch (e) {
+                dc.drawBitmap(UNIT_MEDIUM, TOP_STATS_Y_ICON, sunriseSetIcon);
+                dc.drawText(UNIT_MEDIUM + sunriseSetIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--:--", Graphics.TEXT_JUSTIFY_LEFT);
+            }
+
+            // Draw weather
+            try {
+                dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
+                dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
+            } catch (e) {
+                dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
+                dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--", Graphics.TEXT_JUSTIFY_LEFT);
+            }
         
+        }
 
         // Draw clock
         var CLOCK_Y_POSITION = UNIT_MEDIUM + smallFontHeight + UNIT_SMALL + smallFontHeight + UNIT_SMALL;
@@ -161,7 +171,6 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
         var hourWidth = dc.getTextWidthInPixels(hour, TIME_FONT);
         var minuteWidth = dc.getTextWidthInPixels(minute, TIME_FONT);
-        var secondWidth = dc.getTextWidthInPixels(second, SMALL_FONT);
 
         // var clockTotalWidth = hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM + secondWidth;
         // var clockExcessSpace = width - clockTotalWidth;
@@ -179,8 +188,10 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM, CLOCK_Y_POSITION, TIME_FONT, minute, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw second
-        dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + TIME_FONT_HEIGHT - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
+        if (!sleeping) {
+            dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + TIME_FONT_HEIGHT - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
+        }
 
         // Draw date
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
@@ -202,30 +213,32 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(RED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(clockPadding + dateWidth + UNIT_SMALL, CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL, SMALL_FONT, moveText, Graphics.TEXT_JUSTIFY_LEFT);
 
-        // Draw complications
-        var complicationWidth = width / 4;
-        var bottomOfDate = CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL;
+        if (!sleeping) {
+            // Draw complications
+            var complicationWidth = width / 4;
+            var bottomOfDate = CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL;
 
-        var complicationIconSpace = height - bottomOfDate - smallFontHeight - UNIT_MEDIUM;
-        var complicationIconY = bottomOfDate + complicationIconSpace - heartRateIcon.getHeight() - UNIT_SMALL;
+            var complicationIconSpace = height - bottomOfDate - smallFontHeight - UNIT_MEDIUM;
+            var complicationIconY = bottomOfDate + complicationIconSpace - heartRateIcon.getHeight() - UNIT_SMALL;
 
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
 
-        // Draw heart rate
-        dc.drawBitmap((complicationWidth - heartRateIcon.getWidth()) / 2, complicationIconY, heartRateIcon);
-        dc.drawText(complicationWidth / 2, height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, heartRate, Graphics.TEXT_JUSTIFY_CENTER);
+            // Draw heart rate
+            dc.drawBitmap((complicationWidth - heartRateIcon.getWidth()) / 2, complicationIconY, heartRateIcon);
+            dc.drawText(complicationWidth / 2, height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, heartRate, Graphics.TEXT_JUSTIFY_CENTER);
 
-        // Draw body battery
-        dc.drawBitmap(complicationWidth * 1 + ((complicationWidth - bodyBatteryIcon.getWidth()) / 2), complicationIconY, bodyBatteryIcon);
-        dc.drawText(complicationWidth * 1 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, bodyBattery, Graphics.TEXT_JUSTIFY_CENTER);
+            // Draw body battery
+            dc.drawBitmap(complicationWidth * 1 + ((complicationWidth - bodyBatteryIcon.getWidth()) / 2), complicationIconY, bodyBatteryIcon);
+            dc.drawText(complicationWidth * 1 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, bodyBattery, Graphics.TEXT_JUSTIFY_CENTER);
 
-        // Draw intensity minutes
-        dc.drawBitmap(complicationWidth * 2 + ((complicationWidth - intensityMinutesIcon.getWidth()) / 2), complicationIconY, intensityMinutesIcon);
-        dc.drawText(complicationWidth * 2 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, intensityMinutes, Graphics.TEXT_JUSTIFY_CENTER);
+            // Draw intensity minutes
+            dc.drawBitmap(complicationWidth * 2 + ((complicationWidth - intensityMinutesIcon.getWidth()) / 2), complicationIconY, intensityMinutesIcon);
+            dc.drawText(complicationWidth * 2 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, intensityMinutes, Graphics.TEXT_JUSTIFY_CENTER);
 
-        // Draw watch battery
-        dc.drawBitmap(complicationWidth * 3 + ((complicationWidth - batteryIcon.getWidth()) / 2), complicationIconY, batteryIcon);
-        dc.drawText(complicationWidth * 3 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, battery + "%", Graphics.TEXT_JUSTIFY_CENTER);
+            // Draw watch battery
+            dc.drawBitmap(complicationWidth * 3 + ((complicationWidth - batteryIcon.getWidth()) / 2), complicationIconY, batteryIcon);
+            dc.drawText(complicationWidth * 3 + (complicationWidth / 2), height - smallFontHeight - UNIT_MEDIUM, SMALL_FONT, battery + "%", Graphics.TEXT_JUSTIFY_CENTER);
+        }
 
     }
 
@@ -344,6 +357,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     // The user has just looked at their watch. Timers and animations may be started here.
     function onExitSleep() as Void {
+        sleeping = false;
         getWeather();
         // In order to show the morning report
         if (complicationMorningReport != null) {
@@ -372,6 +386,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     // Terminate any active timers and prepare for slow updates.
     function onEnterSleep() as Void {
+        sleeping = true;
     }
 
     function getWeather() {
