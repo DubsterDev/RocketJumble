@@ -29,4 +29,6 @@
     <bitmap id="WTornado" filename="weather/wi-tornado.png" />
     <bitmap id="WVolcano" filename="weather/wi-volcano.png" />
     <bitmap id="WWindy" filename="weather/wi-windy.png" />
+    <!-- 4th of July background image -->
+    <bitmap id="AmericanFlag" filename="americanflag.png" />
 </drawables>

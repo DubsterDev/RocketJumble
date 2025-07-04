@@ -21,9 +21,11 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var LIGHT_GRAY = 0xBDBDBD;
     protected var DARK_GRAY = 0x949494;
     protected var STEP_GOAL_GREEN = 0x43A047;
+    protected var STEP_GOAL_BLUE = 0x64B5F6;
     protected var STEP_GOAL_DARK_GREEN = 0x2c652f;
     protected var WHITE = 0xFFFFFF;
     protected var RED = 0xD32F2F;
+    protected var FOURTH_OF_JULY_RED = 0xEF5350;
 
     protected var UNIT_SMALL = 5;
     protected var UNIT_MEDIUM = 10;
@@ -46,12 +48,16 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var intensityMinutesIcon;
     protected var batteryIcon;
 
+    protected var americanFlag;
+
     protected var heartRate = "?";
     protected var bodyBattery = "?";
     protected var battery = "?";
     protected var intensityMinutes = "?";
     
     protected var sleeping = false;
+
+    protected var fourthOfJulyModeOn = false;
 
 
     function initialize() {
@@ -81,6 +87,17 @@ class RocketJumbleView extends WatchUi.WatchFace {
         onComplicationChanged(complicationBodyBattery);
         onComplicationChanged(complicationIntensityMinutes);
         onComplicationChanged(complicationBattery);
+
+        var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        if (timeInfo.day == 4 && timeInfo.month == 7 && timeInfo.hour > 3) {
+            fourthOfJulyModeOn = true;
+        }
+
+        if (fourthOfJulyModeOn) {
+            americanFlag = WatchUi.loadResource(Rez.Drawables.AmericanFlag);
+        } else {
+            americanFlag = null;
+        }
     }
 
     // Update the view
@@ -93,6 +110,9 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
+        if (fourthOfJulyModeOn) {
+            dc.drawBitmap(0, 0, americanFlag);
+        }
         
         // Get activity monitor info
         var activityMonitorInfo = ActivityMonitor.getInfo();
@@ -127,9 +147,14 @@ class RocketJumbleView extends WatchUi.WatchFace {
             stepGoalBarWidth -= stepsLeftWidth + UNIT_MEDIUM;        
 
             dc.setColor(DARK_GRAY, DARK_GRAY);
-            dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
-
-            dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
+            
+            if (fourthOfJulyModeOn) {
+                dc.drawRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
+                dc.setColor(STEP_GOAL_BLUE, STEP_GOAL_BLUE);
+            } else {
+                dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
+                dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
+            }
             dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalPercent * stepGoalBarWidth / 100.0, UNIT_XLARGE, UNIT_MEDIUM);
 
             // Draw top statistics
@@ -184,7 +209,11 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.drawText(clockPadding, CLOCK_Y_POSITION, TIME_FONT, hour, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw minute
-        dc.setColor(STEP_GOAL_GREEN, Graphics.COLOR_TRANSPARENT);
+        if (fourthOfJulyModeOn) {
+            dc.setColor(FOURTH_OF_JULY_RED, Graphics.COLOR_TRANSPARENT);
+        } else {
+            dc.setColor(STEP_GOAL_GREEN, Graphics.COLOR_TRANSPARENT);
+        }
         dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM, CLOCK_Y_POSITION, TIME_FONT, minute, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw second
@@ -197,6 +226,9 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
         var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_LONG);
         var date = Lang.format("$1$ $2$ $3$", [timeInfo.day_of_week.toUpper(), timeInfo.month.toUpper(), timeInfo.day.format("%02d")]);
+        if (fourthOfJulyModeOn) {
+            date = "HAPPY 4TH OF JULY!";
+        }
         dc.drawText(clockPadding, CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL, SMALL_FONT, date, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw move alert
