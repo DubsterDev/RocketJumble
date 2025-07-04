@@ -93,9 +93,9 @@ class RocketJumbleView extends WatchUi.WatchFace {
             fourthOfJulyModeOn = true;
         }
 
-        if (fourthOfJulyModeOn) {
+        if (fourthOfJulyModeOn && americanFlag == null) {
             americanFlag = WatchUi.loadResource(Rez.Drawables.AmericanFlag);
-        } else {
+        } else if (!fourthOfJulyModeOn && americanFlag != null) {
             americanFlag = null;
         }
     }
@@ -110,7 +110,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        if (fourthOfJulyModeOn) {
+        if (fourthOfJulyModeOn && !sleeping) {
             dc.drawBitmap(0, 0, americanFlag);
         }
         
