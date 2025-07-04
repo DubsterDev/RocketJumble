@@ -225,7 +225,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         // Draw date
         dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
         var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_LONG);
-        var date = Lang.format("$1$ $2$ $3$", [timeInfo.day_of_week.toUpper(), timeInfo.month.toUpper(), timeInfo.day.format("%02d")]);
+        var date = Lang.format("$1$ $2$ $3$", [timeInfo.day_of_week.toUpper(), timeInfo.month.toUpper(), timeInfo.day.format("%d")]);
         if (fourthOfJulyModeOn) {
             date = "HAPPY 4TH OF JULY!";
         }
