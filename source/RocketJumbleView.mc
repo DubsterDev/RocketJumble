@@ -59,6 +59,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     protected var fourthOfJulyModeOn = false;
 
+    protected var timestamps = {};
+
 
     function initialize() {
         WatchFace.initialize();
@@ -293,12 +295,35 @@ class RocketJumbleView extends WatchUi.WatchFace {
                 battery = data.value.toNumber();
             }
         } else {
-            System.println("Unknown complication: " + data.value);
+            // Probably an auto launch complication
+            if (data.value.equals("now")) {
+                Complications.exitTo(complicationId);
+            } else if (!data.value.equals("never")) {
+                timestamps[complicationId] = data.value;
+            } else {
+                timestamps.remove(complicationId);
+            }
+        }
+
+
+        var clockTime = System.getClockTime();
+        var hour = clockTime.hour.format("%02d");
+        var minute = clockTime.min.format("%02d");
+        var string = hour + ":" + minute;
+
+        var complicationIds = timestamps.keys();
+        for (var i = 0; i < complicationIds.size(); i++) {
+            var timestamp = timestamps.get(complicationIds[i]);
+            if (timestamp.equals(string) || timestamp.substring(0, 5).equals(string)) {
+                Complications.exitTo(complicationIds[i]);
+            }
         }
 
     }
 
     function findAndSubscribeToComplications() {
+
+        Complications.registerComplicationChangeCallback(self.method(:onComplicationChanged));
 
         var iter = Complications.getComplications();
 
@@ -307,6 +332,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
         while (currentComplication != null) {
             if (currentComplication.longLabel.equals("MorningReport")) {
                 complicationMorningReport = currentComplication.complicationId;
+            } else if (currentComplication.longLabel.substring(0, 5).equals("AUTO_")) {
+                Complications.subscribeToUpdates(currentComplication.complicationId);
             }
             currentComplication = iter.next();
         }
@@ -373,7 +400,6 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
 
         // subscribe
-        Complications.registerComplicationChangeCallback(self.method(:onComplicationChanged));
         Complications.subscribeToUpdates(complicationBodyBattery);
         Complications.subscribeToUpdates(complicationHeartRate);
         Complications.subscribeToUpdates(complicationIntensityMinutes);
