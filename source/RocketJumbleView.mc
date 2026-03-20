@@ -54,7 +54,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var bodyBattery = "?";
     protected var battery = "?";
     protected var intensityMinutes = "?";
-    
+
     protected var sleeping = false;
 
     protected var fourthOfJulyModeOn = false;
@@ -104,6 +104,16 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     // Update the view
     function onUpdate(dc as Dc) as Void {        
+        var sleepMode = sleeping;
+
+        if (DeviceSettings has :requiresBurnInProtection) {
+            if (System has :getDisplayMode) {
+                var displayMode = System.getDisplayMode();
+                if (displayMode == System.DISPLAY_MODE_LOW_POWER) {
+                    sleepMode = true;
+                }
+            }
+        }
         // Set width and height variables for easier access
         var width = dc.getWidth();
         var height = dc.getHeight();
@@ -120,7 +130,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var activityMonitorInfo = ActivityMonitor.getInfo();
 
         // Sleep mode hides everything except time and move alert
-        if (!sleeping) {
+        if (!sleepMode) {
 
 
             // Calculate steps to step goal bar
@@ -219,7 +229,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM, CLOCK_Y_POSITION, TIME_FONT, minute, Graphics.TEXT_JUSTIFY_LEFT);
 
         // Draw second
-        if (!sleeping) {
+        if (!sleepMode) {
             dc.setColor(DARK_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM + minuteWidth + UNIT_MEDIUM, CLOCK_Y_POSITION + TIME_FONT_HEIGHT - smallFontHeight, SMALL_FONT, second, Graphics.TEXT_JUSTIFY_LEFT);
         }
@@ -247,7 +257,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         dc.setColor(RED, Graphics.COLOR_TRANSPARENT);
         dc.drawText(clockPadding + dateWidth + UNIT_SMALL, CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL, SMALL_FONT, moveText, Graphics.TEXT_JUSTIFY_LEFT);
 
-        if (!sleeping) {
+        if (!sleepMode) {
             // Draw complications
             var complicationWidth = width / 4;
             var bottomOfDate = CLOCK_Y_POSITION + TIME_FONT_HEIGHT + UNIT_SMALL;
@@ -445,6 +455,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     // Terminate any active timers and prepare for slow updates.
     function onEnterSleep() as Void {
         sleeping = true;
+        WatchUi.requestUpdate();
     }
 
     function getWeather() {
