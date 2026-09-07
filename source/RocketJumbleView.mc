@@ -187,13 +187,12 @@ class RocketJumbleView extends WatchUi.WatchFace {
             }
 
             // Draw weather
-            try {
-                dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
-                dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, (weather.temperature * 1.8 + 32).toNumber() + "°", Graphics.TEXT_JUSTIFY_LEFT);
-            } catch (e) {
-                dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
-                dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, "--", Graphics.TEXT_JUSTIFY_LEFT);
+            var weatherText = "--";
+            if (weather != null && weather.temperature != null && weather.temperature != "") {
+                weatherText = (weather.temperature * 1.8 + 32).toNumber() + "°";
             }
+            dc.drawBitmap(width / 2, TOP_STATS_Y_ICON, weatherIcon);
+            dc.drawText(width / 2 + weatherIcon.getWidth() + UNIT_SMALL, TOP_STATS_Y, SMALL_FONT, weatherText, Graphics.TEXT_JUSTIFY_LEFT);
         
         }
 
