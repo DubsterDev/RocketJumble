@@ -16,7 +16,6 @@ var complicationBodyBattery;
 var complicationWeather;
 var complicationIntensityMinutes;
 var complicationBattery;
-var complicationMorningReport;
 class RocketJumbleView extends WatchUi.WatchFace {
     protected var LIGHT_GRAY = 0xBDBDBD;
     protected var DARK_GRAY = 0x949494;
@@ -339,9 +338,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var currentComplication = iter.next();
 
         while (currentComplication != null) {
-            if (currentComplication.longLabel.equals("MorningReport")) {
-                complicationMorningReport = currentComplication.complicationId;
-            } else if (currentComplication.longLabel.substring(0, 5).equals("AUTO_")) {
+            if (currentComplication.longLabel.substring(0, 5).equals("AUTO_")) {
                 Complications.subscribeToUpdates(currentComplication.complicationId);
             }
             currentComplication = iter.next();
@@ -387,7 +384,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
             Storage.setValue("COMPLICATION_INTENSITY_MINUTES", complicationIntensityMinutes);
         }
 
-        // intensity minutes
+        // battery
         if (Storage.getValue("COMPLICATION_BATTERY") != null) {
             complicationBattery = Storage.getValue("COMPLICATION_BATTERY");
         } else {
@@ -426,29 +423,6 @@ class RocketJumbleView extends WatchUi.WatchFace {
     function onExitSleep() as Void {
         sleeping = false;
         getWeather();
-        // In order to show the morning report
-        if (complicationMorningReport != null) {
-            var wakeTime = UserProfile.getProfile().wakeTime;
-            var hourBeforeWakeTime = wakeTime.subtract(Gregorian.duration({:hours => 1})).value();
-            var hoursAfterWakeTime = wakeTime.add(Gregorian.duration({:hours => 2})).value();
-            var currentTime = Time.now().value() - Time.today().value();
-
-
-            var goodMorningLastShown = Storage.getValue("GM_LAST_SHOWN");
-            var doNotShowGM = false;
-            if (goodMorningLastShown != null) {
-                var lastShown = Gregorian.utcInfo(new Time.Moment(goodMorningLastShown), Time.FORMAT_MEDIUM);
-                var today = Gregorian.utcInfo(Time.now(), Time.FORMAT_MEDIUM);
-                if (lastShown.day == today.day) {
-                    doNotShowGM = true;
-                }
-            }
-
-            if (currentTime - hourBeforeWakeTime > 0 && hoursAfterWakeTime - currentTime > 0 && !doNotShowGM) {
-                Storage.setValue("GM_LAST_SHOWN", Time.now().value());
-                Complications.exitTo(complicationMorningReport);
-            }
-        }
     }
 
     // Terminate any active timers and prepare for slow updates.
