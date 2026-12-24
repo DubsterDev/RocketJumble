@@ -21,6 +21,10 @@ class RocketJumbleApp extends Application.AppBase {
         return [ new RocketJumbleView(), new RocketJumbleDelegate() ];
     }
 
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        return [ new RocketJumbleSettings(), new RocketJumbleSettingsDelegate() ];
+    }
+
 }
 
 function getApp() as RocketJumbleApp {

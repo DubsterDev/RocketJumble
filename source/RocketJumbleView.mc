@@ -94,8 +94,16 @@ class RocketJumbleView extends WatchUi.WatchFace {
         onComplicationChanged(complicationIntensityMinutes);
         onComplicationChanged(complicationBattery);
 
+        var fourthOfJulyModeAllowed = true;
+
+        var fourthOfJulyModeSetting = Storage.getValue("FOURTH_OF_JULY_MODE");
+
+        if (fourthOfJulyModeSetting != null) {
+            fourthOfJulyModeAllowed = fourthOfJulyModeSetting;
+        }
+
         var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        if (timeInfo.day == 4 && timeInfo.month == 7 && timeInfo.hour > 3) {
+        if (timeInfo.day == 4 && timeInfo.month == 7 && timeInfo.hour > 3 && fourthOfJulyModeAllowed) {
             fourthOfJulyModeOn = true;
         }
 
