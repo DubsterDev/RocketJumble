@@ -284,7 +284,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
 
     }
 
-     function onComplicationChanged(complicationId as Complications.Id) as Void {
+    function onComplicationChanged(complicationId as Complications.Id) as Void {
         var data = Complications.getComplication(complicationId);
         if (complicationId.equals(complicationHeartRate)) {
             if (data.value != null) {
@@ -306,23 +306,21 @@ class RocketJumbleView extends WatchUi.WatchFace {
             // Probably an auto launch complication
             if (data.value.equals("now")) {
                 Complications.exitTo(complicationId);
-            } else if (!data.value.equals("never")) {
-                timestamps[complicationId] = data.value;
-            } else {
+            } else if (data.value.equals("none")) {
                 timestamps.remove(complicationId);
+            } else {
+                timestamps[complicationId] = data.value.toNumber();
             }
         }
 
 
-        var clockTime = System.getClockTime();
-        var hour = clockTime.hour.format("%02d");
-        var minute = clockTime.min.format("%02d");
-        var string = hour + ":" + minute;
+        var currentTimestamp = Time.now().value();
 
         var complicationIds = timestamps.keys();
         for (var i = 0; i < complicationIds.size(); i++) {
             var timestamp = timestamps.get(complicationIds[i]);
-            if (timestamp.equals(string) || timestamp.substring(0, 5).equals(string)) {
+            if (timestamp <= currentTimestamp) {
+                timestamps.remove(complicationId);
                 Complications.exitTo(complicationIds[i]);
             }
         }
