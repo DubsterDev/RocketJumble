@@ -336,7 +336,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         var currentComplication = iter.next();
 
         while (currentComplication != null) {
-            if (currentComplication.longLabel.substring(0, 5).equals("AUTO_")) {
+            if (currentComplication.longLabel.substring(0, 11).equals("AUTOLAUNCH_")) {
                 Complications.subscribeToUpdates(currentComplication.complicationId);
             }
             currentComplication = iter.next();
