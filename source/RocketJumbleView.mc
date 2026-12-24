@@ -16,6 +16,9 @@ var complicationBodyBattery;
 var complicationWeather;
 var complicationIntensityMinutes;
 var complicationBattery;
+
+var height = 0;
+var width = 0;
 class RocketJumbleView extends WatchUi.WatchFace {
     protected var LIGHT_GRAY = 0xBDBDBD;
     protected var DARK_GRAY = 0x949494;
@@ -77,6 +80,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
     // Load your resources here
     function onLayout(dc as Dc) as Void {
         smallFontHeight = dc.getFontHeight(SMALL_FONT);
+        width = dc.getWidth();
+        height = dc.getHeight();
     }
 
     // Called when this View is brought to the foreground. Restore
