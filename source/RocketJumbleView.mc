@@ -23,6 +23,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var LIGHT_GRAY = 0xBDBDBD;
     protected var DARK_GRAY = 0x949494;
     protected var STEP_GOAL_GREEN = 0x43A047;
+    protected var STEP_GOAL_COLOR = STEP_GOAL_GREEN;
     protected var STEP_GOAL_BLUE = 0x64B5F6;
     protected var STEP_GOAL_DARK_GREEN = 0x2c652f;
     protected var WHITE = 0xFFFFFF;
@@ -102,6 +103,24 @@ class RocketJumbleView extends WatchUi.WatchFace {
             fourthOfJulyModeAllowed = fourthOfJulyModeSetting;
         }
 
+        var themeColorSetting = Storage.getValue("THEME_COLOR");
+
+        if (themeColorSetting != null) {
+            var themeColorValue = themeColorSetting;
+            System.println(themeColorValue);
+
+            if (themeColorValue.find("#") == 0) {
+                themeColorValue = themeColorValue.substring(1, null);
+            }
+
+            var base16Hex = themeColorValue.toNumberWithBase(16);
+            
+
+            if (base16Hex != null) {
+                STEP_GOAL_COLOR = base16Hex;
+            }
+        }
+
         var timeInfo = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         if (timeInfo.day == 4 && timeInfo.month == 7 && timeInfo.hour > 3 && fourthOfJulyModeAllowed) {
             fourthOfJulyModeOn = true;
@@ -177,7 +196,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
                 dc.setColor(STEP_GOAL_BLUE, STEP_GOAL_BLUE);
             } else {
                 dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalBarWidth, UNIT_XLARGE, UNIT_MEDIUM);
-                dc.setColor(STEP_GOAL_GREEN, STEP_GOAL_GREEN);
+                dc.setColor(STEP_GOAL_COLOR, STEP_GOAL_COLOR);
             }
             dc.fillRoundedRectangle(UNIT_MEDIUM, UNIT_LARGE, stepGoalPercent * stepGoalBarWidth / 100.0, UNIT_XLARGE, UNIT_MEDIUM);
 
@@ -235,7 +254,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         if (fourthOfJulyModeOn) {
             dc.setColor(FOURTH_OF_JULY_RED, Graphics.COLOR_TRANSPARENT);
         } else {
-            dc.setColor(STEP_GOAL_GREEN, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(STEP_GOAL_COLOR, Graphics.COLOR_TRANSPARENT);
         }
         dc.drawText(clockPadding + hourWidth + UNIT_MEDIUM, CLOCK_Y_POSITION, TIME_FONT, minute, Graphics.TEXT_JUSTIFY_LEFT);
 
