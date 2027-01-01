@@ -63,6 +63,8 @@ class RocketJumbleView extends WatchUi.WatchFace {
     protected var fourthOfJulyModeOn = false;
 
     protected var timestamps = {};
+    protected var complicationHeartRate;
+    protected var subscribedComplications = [];
 
 
     function initialize() {
@@ -94,6 +96,9 @@ class RocketJumbleView extends WatchUi.WatchFace {
         onComplicationChanged(complicationBodyBattery);
         onComplicationChanged(complicationIntensityMinutes);
         onComplicationChanged(complicationBattery);
+        for (var i = 0; i < subscribedComplications.size(); i++) {
+            onComplicationChanged(subscribedComplications[i]);
+        }
 
         var fourthOfJulyModeAllowed = true;
 
@@ -336,9 +341,9 @@ class RocketJumbleView extends WatchUi.WatchFace {
             }
         } else {
             // Probably an auto launch complication
-            if (data.value.equals("now")) {
+            if (data.value != null && data.value.equals("now")) {
                 Complications.exitTo(complicationId);
-            } else if (data.value.equals("none")) {
+            } else if (data.value == null || data.value.equals("none")) {
                 timestamps.remove(complicationId);
             } else {
                 timestamps[complicationId] = data.value.toNumber();
@@ -360,7 +365,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
     }
 
     function findAndSubscribeToComplications() {
-
+        subscribedComplications = [];
         Complications.registerComplicationChangeCallback(self.method(:onComplicationChanged));
 
         var iter = Complications.getComplications();
@@ -370,6 +375,7 @@ class RocketJumbleView extends WatchUi.WatchFace {
         while (currentComplication != null) {
             if (currentComplication.longLabel != null && currentComplication.longLabel.substring(0, 11).equals("AUTOLAUNCH_")) {
                 Complications.subscribeToUpdates(currentComplication.complicationId);
+                subscribedComplications.add(currentComplication.complicationId);
             }
             currentComplication = iter.next();
         }
